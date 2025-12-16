@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Impostor Fútbol ⚽</title>
+  <style>
+    :root{
+      --bg1:#061a3a;
+      --bg2:#0b3d91;
+      --card:#0e2a5c;
+      --accent:#1db954;
+      --danger:#e74c3c;
+      --text:#ffffff;
+      --muted:#c7d2fe;
+    }
+
+    *{box-sizing:border-box}
+
+    body{
+      margin:0;
+      min-height:100vh;
+      font-family:'Segoe UI',system-ui,Arial,sans-serif;
+      background:linear-gradient(135deg,var(--bg1),var(--bg2));
+      color:var(--text);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:20px;
+    }
+
+    .card{
+      background:linear-gradient(180deg,var(--card),#081c3a);
+      padding:24px;
+      border-radius:18px;
+      max-width:420px;
+      width:100%;
+      box-shadow:0 20px 40px rgba(0,0,0,.4);
+      animation:fadeIn .4s ease;
+    }
+
+    h1,h2{
+      margin:0 0 12px;
+    }
+
+    h1{
+      font-size:1.6rem;
+      letter-spacing:.5px;
+    }
+
+    p{
+      margin:10px 0 18px;
+      font-size:1.1rem;
+    }
+
+    label{
+      display:block;
+      text-align:left;
+      font-size:.85rem;
+      color:var(--muted);
+      margin-top:10px;
+    }
+
+    input,select,button{
+      width:100%;
+      padding:12px 14px;
+      margin-top:6px;
+      border-radius:12px;
+      border:none;
+      font-size:1rem;
+      outline:none;
+    }
+
+    input,select{
+      background:#ffffff;
+      color:#000;
+    }
+
+    button{
+      margin-top:16px;
+      background:var(--accent);
+      color:#000;
+      font-weight:700;
+      cursor:pointer;
+      transition:transform .15s ease, box-shadow .15s ease, opacity .15s;
+      box-shadow:0 6px 0 #12803a;
+    }
+
+    button:hover{transform:translateY(-2px)}
+    button:active{transform:translateY(2px);box-shadow:0 2px 0 #12803a}
+
+    .danger{background:var(--danger);box-shadow:0 6px 0 #b13a2f;color:#fff}
+
+    .hidden{display:none}
+
+    .badge{
+      display:inline-block;
+      padding:6px 12px;
+      border-radius:999px;
+      font-size:.85rem;
+      font-weight:600;
+      margin-bottom:10px;
+    }
+
+    .ok{background:#1db954;color:#000}
+    .bad{background:#e74c3c}
+
+    .center{text-align:center}
+
+    @keyframes fadeIn{
+      from{opacity:0;transform:scale(.96)}
+      to{opacity:1;transform:scale(1)}
+    }
+
+    footer{
+      margin-top:14px;
+      font-size:.75rem;
+      color:#9fb3ff;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card" id="setup">
+  <h1>⚽ Impostor Fútbol</h1>
+
+  <label>👥 Cantidad de jugadores</label>
+  <input id="players" type="number" value="4" min="3">
+
+  <label>❌ Cantidad de impostores</label>
+  <input id="impostors" type="number" value="1" min="1">
+
+  <label>📂 Categoría</label>
+  <select id="category">
+    <option value="jugadores">Jugadores</option>
+    <option value="jugadoresextendido">Jugadores (extendido)</option>
+    <option value="leyendas">Leyendas</option>
+    <option value="leyendasextendido">Leyendas (extendido)</option>
+    <option value="equipos">Equipos</option>
+    <option value="equiposextendido">Equipos (extendido)</option>
+    <option value="selecciones">Selecciones</option>
+    <option value="seleccionesextendido">Selecciones (extendido)</option>
+    <option value="competiciones">Competiciones</option>
+    <option value="competicionesextendido">Competiciones (extendido)</option>
+    <option value="cualquiera">Cualquiera</option>
+  </select>
+
+  <button onclick="startGame()">🚀 Iniciar juego</button>
+  <footer>Modo fiesta · Pasa el celular sin mirar</footer>
+</div>
+
+<div class="card hidden center" id="game">
+  <span class="badge ok" id="badge">Jugador</span>
+  <h2 id="title"></h2>
+  <p id="text"></p>
+  <button class="danger" onclick="hide()">👀 Ocultar y pasar</button>
+</div>
+
+<div class="card hidden center" id="pass">
+  <h2>📱 Pasa el celular</h2>
+  <p>Que el siguiente jugador mire la pantalla</p>
+  <button onclick="next()">Estoy listo</button>
+</div>
+
+<script>
+// ====== DATOS (sin cambios funcionales) ======
+const data = {jugadores:["Messi","Mbappé","Haaland","Lamine Yamal","Bellingham","Cristiano Ronaldo", "Vinicius Jr", "Neymar Jr", ], jugadoresextendido: [ "Lionel Messi","Cristiano Ronaldo","Kylian Mbappé", "Erling Haaland", "Jude Bellingham", "Kevin De Bruyne", "Mohamed Salah", "Harry Kane", "Vinícius Jr", "Rodri", "Lamine Yamal", "Pedri", "Gavi", "Jamal Musiala", "Florian Wirtz", "Bukayo Saka", "Phil Foden", "Cole Palmer", "Endrick", "Alejandro Garnacho", "Xavi Simons", "Arda Güler", "Victor Osimhen", "Lautaro Martínez", "Julián Álvarez", "Robert Lewandowski", "Karim Benzema", "Antoine Griezmann", "Darwin Núñez", "Rafael Leão", "Son Heung-min", "Marcus Rashford", "Romelu Lukaku", "Paulo Dybala", "Álvaro Morata", "Luka Modrić", "Toni Kroos", "Federico Valverde", "Martin Ødegaard", "Bruno Fernandes", "Declan Rice", "Joshua Kimmich", "Frenkie de Jong", "Enzo Fernández", "Alexis Mac Allister", "Nicolò Barella", "Bernardo Silva", "Virgil van Dijk", "Rúben Dias", "Ronald Araújo", "Antonio Rüdiger", "Éder Militão", "William Saliba", "Achraf Hakimi", "Theo Hernández", "Alphonso Davies", "João Cancelo", "Jules Koundé", "Kim Min-jae", "Thibaut Courtois", "Marc-André ter Stegen", "Alisson Becker", "Ederson", "Gianluigi Donnarumma", "Emiliano Martínez", "Jan Oblak", "Mike Maignan", "Manuel Neuer", "James Rodríguez", "Luis Díaz", "Weston McKennie", "Christian Pulisic", "Giovanni Reyna", "Santiago Giménez", "Moisés Caicedo", "Kendry Páez", "Kingsley Coman", "Ousmane Dembélé", "Leroy Sané", "Serge Gnabry", "Kai Havertz", "Matthijs de Ligt", "Dušan Vlahović", "Khvicha Kvaratskhelia", "Takefusa Kubo", "Mehdi Taremi", "Hakim Ziyech"], leyendas:[ "Pelé", "Diego Maradona", "Johan Cruyff", "Zinedine Zidane", "Ronaldo Nazário", "Ronaldinho", "Franz Beckenbauer", "Alfredo Di Stéfano", ], leyendasextendido: ["Pelé", "Diego Maradona", "Johan Cruyff", "Zinedine Zidane", "Ronaldo Nazário", "Ronaldinho", "Franz Beckenbauer", "Alfredo Di Stéfano", "Michel Platini", "Ferenc Puskás", "Eusébio", "George Best", "Bobby Charlton", "Paolo Maldini", "Franco Baresi", "Roberto Baggio", "Marco van Basten", "Ruud Gullit", "Lothar Matthäus", "Gerd Müller", "Xavi Hernández", "Andrés Iniesta", "Carles Puyol", "Iker Casillas", "Xabi Alonso", "David Villa", "Raúl González", "Fernando Hierro", "Cafu", "Carlos Alberto Torres", "Rivaldo", "Romário", "Sócrates", "Zico", "Rui Costa", "Lev Yashin", "Oliver Kahn", "Gianluigi Buffon", "Fabio Cannavaro", "Francesco Totti", "Alessandro Del Piero", "Andrea Pirlo", "Thierry Henry", "Patrick Vieira", "Didier Drogba", "Eric Cantona", "Claude Makélélé", "Steven Gerrard", "Frank Lampard", "Paul Scholes", "Ryan Giggs", "George Weah", "Hugo Sánchez", "Rafa Márquez", "Carlos Valderrama", "Iván Zamorano", "Marcelo Salas", "Kaká", "Juninho Pernambucano", "Roberto Carlos", "Clarence Seedorf", "Edgar Davids"], equipos:["Real Madrid", "FC Barcelona", "Manchester United", "Bayern Múnich", "AC Milan", "Liverpool", "Juventus", "Paris Saint-Germain"], equiposextendido: [ "Real Madrid", "FC Barcelona", "Atlético de Madrid", "Manchester United", "Manchester City", "Liverpool", "Arsenal", "Chelsea", "Tottenham", "Bayern Múnich", "Borussia Dortmund", "RB Leipzig", "Bayer Leverkusen", "AC Milan", "Inter de Milán", "Juventus", "Napoli", "AS Roma", "Lazio", "Paris Saint-Germain", "Olympique de Marseille", "AS Monaco", "Ajax", "PSV Eindhoven", "Feyenoord", "FC Porto", "Benfica", "Sporting Lisboa", "Celtic", "Rangers", "Galatasaray", "Fenerbahçe", "Shakhtar Donetsk", "Dinamo Zagreb", "River Plate", "Boca Juniors", "Independiente", "Racing Club", "San Lorenzo", "Flamengo", "Palmeiras", "Corinthians", "São Paulo", "Santos", "Gremio", "Internacional", "Peñarol", "Nacional", "Colo-Colo", "Universidad de Chile", "América", "Chivas", "Cruz Azul", "Pumas UNAM", "LA Galaxy", "Inter Miami", "Saprissa", "Liga Deportiva Alajuelense", "Herediano", "Cartaginés"], selecciones:[ "Brasil", "Argentina", "Alemania", "Francia", "Italia", "España", "Inglaterra", "Portugal"], seleccionesextendido:["Brasil", "Argentina", "Alemania", "Francia", "Italia", "España", "Inglaterra", "Portugal", "Países Bajos", "Bélgica", "Croacia", "Uruguay", "México", "Estados Unidos", "Colombia", "Chile", "Perú", "Ecuador", "Paraguay", "Venezuela", "Bolivia", "Costa Rica", "Panamá", "Honduras", "El Salvador", "Guatemala", "Japón", "Corea del Sur", "Australia", "Irán", "Arabia Saudita", "Marruecos", "Senegal", "Camerún", "Nigeria", "Ghana", "Serbia", "Suiza", "Dinamarca", "Suecia", "Noruega", "Polonia", "Ucrania", "República Checa", "Escocia", "Gales", "Turquía", "Grecia", "Qatar", "Egipto"], competiciones:[ "Copa Mundial de la FIFA", "UEFA Champions League", "Copa América", "Eurocopa", "Copa Libertadores", "UEFA Europa League", "Premier League", "LaLiga"], competicionesextendido:[ "Copa Mundial de la FIFA", "UEFA Champions League", "Copa América", "Eurocopa", "Copa Libertadores", "Copa Sudamericana", "UEFA Europa League", "UEFA Conference League", "Premier League", "LaLiga", "Serie A", "Bundesliga", "Ligue 1", "Primeira Liga", "Eredivisie", "FA Cup", "Copa del Rey", "Coppa Italia", "DFB-Pokal", "Coupe de France", "Supercopa de Europa", "Supercopa de España", "Supercopa de Italia", "Mundial de Clubes", "Finalissima", "UEFA Nations League", "Concacaf Champions Cup", "Copa Oro", "Liga de Naciones de Concacaf", "MLS", "Liga MX", "Brasileirão", "Liga Profesional Argentina", "Liga Promerica Costa Rica", "Copa Africana de Naciones", "Copa Asiática", "Juegos Olímpicos (fútbol)", "Recopa Sudamericana"], };
+
+// 👉 Para no romper nada, reutilizamos tu data original
+Object.assign(data, window.data || {});
+
+let players=0, impostors=0, current=0, word="", imp=new Set();
+
+function randWord(cat){
+  if(cat==="cualquiera"){
+    return Object.values(data).flat()[Math.floor(Math.random()*Object.values(data).flat().length)];
+  }
+  let a=data[cat]; return a[Math.floor(Math.random()*a.length)];
+}
+
+function startGame(){
+  players=parseInt(document.getElementById('players').value);
+  impostors=parseInt(document.getElementById('impostors').value);
+  if(impostors>=players){alert('Impostores inválidos');return;}
+
+  imp.clear();
+  while(imp.size<impostors) imp.add(Math.floor(Math.random()*players));
+
+  word=randWord(document.getElementById('category').value);
+  current=0;
+
+  document.getElementById('setup').classList.add('hidden');
+  document.getElementById('game').classList.remove('hidden');
+  show();
+}
+
+function show(){
+  document.getElementById('title').innerText='Jugador '+(current+1);
+  if(imp.has(current)){
+    document.getElementById('badge').className='badge bad';
+    document.getElementById('badge').innerText='IMPOSTOR';
+    document.getElementById('text').innerText='❌ No tienes palabra';
+  }else{
+    document.getElementById('badge').className='badge ok';
+    document.getElementById('badge').innerText='INOCENTE';
+    document.getElementById('text').innerText='✅ Palabra: '+word;
+  }
+}
+
+function hide(){
+  document.getElementById('game').classList.add('hidden');
+  document.getElementById('pass').classList.remove('hidden');
+}
+
+function next(){
+  current++;
+  document.getElementById('pass').classList.add('hidden');
+  if(current>=players){
+    document.body.innerHTML='<div class="card center"><h2>🔥 Empieza la ronda 🔥</h2><p>Todos ya vieron su rol</p><button onclick="location.reload()">🔄 Nueva ronda</button></div>';
+  } else {
+    document.getElementById('game').classList.remove('hidden');
+    show();
+  }
+}
+</script>
+
+</body>
+</html>
